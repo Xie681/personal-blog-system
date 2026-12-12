@@ -1,0 +1,10 @@
+Demo fixtures prepared in blog_v2_db only (6 articles, 2 demo accounts, review-state samples). IDs: 11, 12, 13, 14, 15, 16
+PASS actual HTTP visit requests: article=11, PV=12, UV=4
+PASS actual HTTP visit requests: article=12, PV=7, UV=4
+PASS actual HTTP visit requests: article=13, PV=4, UV=4
+PASS actual HTTP visit requests: article=14, PV=2, UV=2
+PASS actual detail HTML contains a Markdown table/code block and a related article.
+PASS draft and trash public URLs return HTTP 404.
+PASS actual guest comment -> PENDING, duplicate rejected, pending hidden and approved sample visible.
+NOTE: pre-seeded approval/rejection, trash and account states are screenshot fixtures, not proof of the admin POST operations.
+Screenshot guide: D:\JavaProjects\blog-v2-screenshots\20261212-014705-986\screenshot-guide.html

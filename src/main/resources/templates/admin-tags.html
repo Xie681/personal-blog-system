@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>标签管理 - 个人博客</title>
+<link rel="stylesheet" th:href="@{/css/auth.css}">
+<link rel="stylesheet" th:href="@{/css/blog.css}">
+</head><body><header class="top"><a class="brand" th:href="@{/}">个人博客</a>
+<nav><a th:href="@{/}">首页</a>
+<a th:if="${session.loginUser == null}" th:href="@{/login}">登录</a>
+<th:block th:if="${session.loginUser != null}">
+<span th:text="${session.loginUser.nickname}"></span>
+<a th:if="${session.loginUser.role == 'ADMIN'}" th:href="@{/admin}">管理后台</a>
+<a th:if="${session.loginUser.role == 'BLOGGER'}" th:href="@{/blogger}">博主后台</a>
+<a th:href="@{${session.loginUser.role == 'ADMIN' ? '/admin/profile' : '/blogger/profile'}}">个人中心</a>
+<form class="inline" method="post" th:action="@{/logout}">
+<input type="hidden" name="_csrf" th:value="${session.csrfToken}">
+<button class="link" type="submit">退出登录</button></form>
+</th:block></nav></header>
+<main class="wrap blog-wrap"><p class="eyebrow">管理员工作台</p><div class="heading"><div><h1>标签管理</h1><p class="muted">维护文章标签，仍被文章使用的标签不能删除。</p></div></div>
+<nav class="admin-menu" aria-label="管理功能"><a th:href="@{/admin}">文章管理</a><a th:href="@{/admin/categories}">分类管理</a><a th:href="@{/admin/tags}">标签管理</a><a th:href="@{/admin/comments}">评论管理</a><a th:href="@{/admin/trash}">回收站</a><a th:href="@{/admin/analytics}">数据分析</a><a th:href="@{/admin/accounts}">账号管理</a></nav>
+<p class="status" th:if="${message != null}" th:text="${message}"></p><p class="error" th:if="${error != null}" th:text="${error}"></p>
+
+<div class="manage-grid"><section class="panel"><h2 th:text="${form.id == null ? '新增标签' : '修改标签'}">新增标签</h2>
+<form method="post" th:action="@{/admin/tags/save}"><input type="hidden" name="_csrf" th:value="${session.csrfToken}"><input type="hidden" name="id" th:value="${form.id}">
+<label for="name">标签名称</label><input id="name" name="name" required maxlength="50" th:value="${form.name}">
+<div class="form-actions"><button class="primary" type="submit">保存标签</button><a th:if="${form.id != null}" th:href="@{/admin/tags}">取消修改</a></div></form></section>
+<section class="panel"><h2>标签列表</h2><div class="empty" th:if="${#lists.isEmpty(tags)}">暂无标签</div>
+<div class="table-scroll" th:unless="${#lists.isEmpty(tags)}"><table class="management-table"><thead><tr><th>名称</th><th>操作</th></tr></thead><tbody>
+<tr th:each="t : ${tags}"><td><span class="tag" th:text="${t.name}"></span></td><td><div class="actions"><a th:href="@{/admin/tags(edit=${t.id})}">编辑</a>
+<form class="inline" method="post" th:action="@{/admin/tags/{id}/delete(id=${t.id})}" onsubmit="return confirm('确定删除该标签？')"><input type="hidden" name="_csrf" th:value="${session.csrfToken}"><button type="submit" class="link danger">删除</button></form></div></td></tr>
+</tbody></table></div></section></div>
+</main></body></html>

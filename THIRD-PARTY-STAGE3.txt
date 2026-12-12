@@ -1,0 +1,6 @@
+Maven dependencies (not embedded as binaries in this ZIP):
+org.commonmark:commonmark:0.30.0
+org.commonmark:commonmark-ext-gfm-tables:0.30.0
+https://github.com/commonmark/commonmark-java (BSD-2-Clause)
+org.jsoup:jsoup:1.24.1
+https://jsoup.org/ (MIT)

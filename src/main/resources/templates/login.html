@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号登录 - 个人博客</title>
+<link rel="stylesheet" th:href="@{/css/auth.css}" href="/css/auth.css">
+</head>
+<body>
+<header class="top"><a class="brand" th:href="@{/}">个人博客</a>
+<nav><a th:href="@{/}">首页</a>
+<a th:if="${session.loginUser == null}" th:href="@{/login}">登录</a>
+<th:block th:if="${session.loginUser != null}">
+<span th:text="${session.loginUser.nickname}"></span>
+<a th:if="${session.loginUser.role == 'ADMIN'}" th:href="@{/admin}">管理后台</a>
+<a th:if="${session.loginUser.role == 'BLOGGER'}" th:href="@{/blogger}">博主后台</a>
+<a th:href="@{${session.loginUser.role == 'ADMIN' ? '/admin/profile' : '/blogger/profile'}}">个人中心</a>
+<form class="inline" method="post" th:action="@{/logout}">
+<input type="hidden" name="_csrf" th:value="${session.csrfToken}">
+<button class="link" type="submit">退出登录</button></form>
+</th:block></nav></header>
+<main class="login-wrap"><section class="panel">
+<p class="eyebrow">账号登录</p><h1>欢迎登录</h1><p class="muted">博主与管理员使用各自账号登录。</p>
+<p class="error" role="alert" th:if="${error != null}" th:text="${error}"></p>
+<form method="post" th:action="@{/login}">
+<input type="hidden" name="_csrf" th:value="${session.csrfToken}">
+<label for="username">账号</label><input id="username" name="username" th:value="${username}" required maxlength="50" autocomplete="username">
+<label for="password">密码</label><input id="password" type="password" name="password" required maxlength="200" autocomplete="current-password">
+<label for="captcha">图形验证码</label>
+<div class="captcha-row">
+<input id="captcha" name="captcha" required maxlength="4" autocomplete="off" placeholder="输入4位字符">
+<button class="captcha-refresh" type="button" id="refresh-captcha" title="点击更换验证码" aria-label="更换图形验证码"><img id="captcha-image" th:src="@{/login/captcha}" width="152" height="48" alt="图形验证码"></button>
+</div>
+<p class="captcha-help muted">点击图片可更换，验证码有效期为2分钟。</p>
+<button class="primary full" type="submit">登录</button></form>
+<a class="back" th:href="@{/}">返回博客首页</a>
+</section></main><script th:src="@{/js/login-v2.js}"></script></body></html>

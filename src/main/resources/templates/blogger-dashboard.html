@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>博主后台 - 个人博客</title>
+<link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/auth.css}">
+<link rel="stylesheet" th:href="@{/css/blog.css}">
+<link rel="stylesheet" th:href="@{/css/manager-v2.css}">
+</head><body><header class="top"><a class="brand" th:href="@{/}">个人博客</a>
+<nav><a th:href="@{/}">首页</a>
+<a th:if="${session.loginUser == null}" th:href="@{/login}">登录</a>
+<th:block th:if="${session.loginUser != null}">
+<span th:text="${session.loginUser.nickname}"></span>
+<a th:if="${session.loginUser.role == 'ADMIN'}" th:href="@{/admin}">管理后台</a>
+<a th:if="${session.loginUser.role == 'BLOGGER'}" th:href="@{/blogger}">博主后台</a>
+<a th:href="@{${session.loginUser.role == 'ADMIN' ? '/admin/profile' : '/blogger/profile'}}">个人中心</a>
+<form class="inline" method="post" th:action="@{/logout}">
+<input type="hidden" name="_csrf" th:value="${session.csrfToken}">
+<button class="link" type="submit">退出登录</button></form>
+</th:block></nav></header>
+<main class="wrap blog-wrap"><p class="eyebrow">博主工作台</p><div class="heading"><div><h1>博主后台</h1><p class="muted">管理我的文章</p></div><a class="primary" th:href="@{/blogger/articles/new}">＋ 新建文章</a></div>
+<nav class="admin-menu"><a th:href="@{/blogger}">文章管理</a><a th:href="@{/blogger/trash}">回收站</a><a th:href="@{/blogger/analytics}">数据分析</a></nav>
+<div id="article-manager" v-cloak th:attr="data-base=@{/blogger},data-home=@{/},data-csrf=${session.csrfToken}" data-role="BLOGGER">
+<div class="stats"><section class="panel stat"><span>文章总数</span><strong v-text="stats.total"></strong></section><section class="panel stat"><span>已发布文章</span><strong v-text="stats.published"></strong></section><section class="panel stat"><span>草稿数</span><strong v-text="stats.drafts"></strong></section><section class="panel stat"><span>累计浏览量</span><strong v-text="stats.views"></strong></section></div>
+
+<p class="status" th:if="${message != null}" th:text="${message}"></p>
+<section class="panel manager-panel"><div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h2 class="mb-1">我的文章</h2><small class="muted">支持组合查询、批量操作与无刷新分页</small></div><span class="badge text-bg-light border">AJAX / Vue</span></div>
+<form class="row g-3 align-items-end mb-3" @submit.prevent="search">
+<div class="col-12 col-md-5 col-xl-4"><label class="form-label" for="q-keyword">关键词</label><input id="q-keyword" class="form-control" v-model="filters.keyword" maxlength="200" placeholder="标题或摘要" :disabled="busy"></div>
+<div class="col-6 col-md-3 col-xl-2"><label class="form-label" for="q-category">分类</label><select id="q-category" class="form-select" v-model="filters.categoryId" :disabled="busy"><option value="">全部分类</option><option v-for="c in categories" :key="c.id" :value="c.id" v-text="c.name"></option></select></div>
+<div class="col-6 col-md-4 col-xl-2"><label class="form-label" for="q-tag">标签</label><select id="q-tag" class="form-select" v-model="filters.tagId" :disabled="busy"><option value="">全部标签</option><option v-for="t in tags" :key="t.id" :value="t.id" v-text="t.name"></option></select></div>
+<div class="col-6 col-md-4 col-xl-2"><label class="form-label" for="q-status">状态</label><select id="q-status" class="form-select" v-model="filters.status" :disabled="busy"><option value="">全部状态</option><option value="PUBLISHED">已发布</option><option value="DRAFT">草稿</option></select></div>
+<div class="col-6 col-md-4 col-xl-2 d-flex gap-2"><button type="submit" class="btn btn-primary flex-grow-1" :disabled="busy">查询</button><button type="button" class="btn btn-outline-secondary" @click="reset" :disabled="busy">重置</button></div>
+</form>
+<div class="toolbar d-flex flex-wrap align-items-center gap-2 mb-3"><button type="button" class="btn btn-outline-primary btn-sm" @click="batch('unpublish')" :disabled="busy || !canUnpublish">批量下架</button><button type="button" class="btn btn-outline-danger btn-sm" @click="batch('delete')" :disabled="busy || !selected.length">批量移入回收站</button><small class="muted me-auto">已选 <b v-text="selected.length"></b> 篇（当前页）</small><label class="form-label mb-0" for="page-size">每页</label><select id="page-size" class="form-select form-select-sm page-size" v-model.number="size" @change="load(1)" :disabled="busy"><option :value="5">5条</option><option :value="10">10条</option><option :value="20">20条</option><option :value="50">50条</option></select></div>
+<div v-if="error" role="alert" class="alert alert-danger py-2" v-text="error"></div><div v-if="message" role="status" class="alert alert-success py-2" v-text="message"></div><div v-if="busy" role="status" class="muted small mb-2">正在处理，请稍候…</div>
+<div class="table-responsive"><table class="table table-striped table-hover align-middle manager-table"><thead><tr><th scope="col"><input class="form-check-input" type="checkbox" aria-label="选择当前页全部文章" :checked="allSelected" :indeterminate.prop="selected.length>0 && !allSelected" :disabled="busy || !rows.length" @change="toggleAll"></th><th scope="col"><button type="button" class="sort-btn" @click="changeSort('title')" :disabled="busy">标题 <span v-text="sortMark('title')"></span></button></th><th scope="col">分类</th><th scope="col">状态</th><th scope="col"><button type="button" class="sort-btn" @click="changeSort('views')" :disabled="busy">浏览量 <span v-text="sortMark('views')"></span></button></th><th scope="col"><button type="button" class="sort-btn" @click="changeSort('updated')" :disabled="busy">更新时间 <span v-text="sortMark('updated')"></span></button></th><th scope="col">操作</th></tr></thead><tbody><tr v-for="a in rows" :key="a.id" :class="{'table-primary': selected.includes(a.id)}"><td><input type="checkbox" class="form-check-input" v-model="selected" :value="a.id" :aria-label="'选择文章 '+a.title" :disabled="busy"></td><td class="article-title" v-text="a.title"></td><td v-text="a.categoryName"></td><td><span :class="a.status==='PUBLISHED'?'status':'draft'" v-text="a.status==='PUBLISHED'?'已发布':'草稿'"></span></td><td v-text="a.viewCount"></td><td v-text="formatDate(a.updatedAt)"></td><td><div class="actions"><a v-if="a.status==='PUBLISHED'" :href="home+'articles/'+a.id">查看</a><a :href="base+'/articles/'+a.id+'/edit'">编辑</a><a v-if="a.status==='PUBLISHED'" href="#" @click.prevent="!busy && batch('unpublish',[a.id])" :aria-disabled="busy">下架</a><button type="button" class="link danger" @click="batch('delete',[a.id])" :disabled="busy">移入回收站</button></div></td></tr><tr v-if="!rows.length && !busy"><td :colspan="isAdmin?8:7" class="text-center muted py-4">没有符合条件的文章</td></tr></tbody></table></div>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2"><span class="muted small">共 <b v-text="total"></b> 条 · 第 <b v-text="page"></b> / <b v-text="pages"></b> 页</span><nav aria-label="文章分页" class="d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-secondary" :disabled="busy || page<=1" @click="load(1)">首页</button><button type="button" class="btn btn-sm btn-outline-secondary" :disabled="busy || page<=1" @click="load(page-1)">上一页</button><button type="button" class="btn btn-sm btn-outline-secondary" :disabled="busy || page>=pages" @click="load(page+1)">下一页</button><button type="button" class="btn btn-sm btn-outline-secondary" :disabled="busy || page>=pages" @click="load(pages)">末页</button></nav></div>
+</section></div><noscript><p class="error">后台管理需要启用JavaScript。</p></noscript></main>
+<script th:src="@{/vendor/vue.global.prod.js}"></script><script th:src="@{/js/article-manager.js}"></script></body></html>

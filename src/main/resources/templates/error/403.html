@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>没有访问权限 - 个人博客</title><link rel="stylesheet" th:href="@{/css/auth.css}"></head>
+<body><header class="top"><a class="brand" th:href="@{/}">个人博客</a></header>
+<main class="wrap"><section class="panel hero"><p class="eyebrow">HTTP 403</p><h1>没有访问权限</h1><p class="muted">当前身份没有访问此资源的权限，或表单令牌已失效。请返回首页或重新登录。</p><a class="primary" th:href="@{/}">返回首页</a> <a class="back" th:href="@{/login}">前往登录</a></section></main></body></html>

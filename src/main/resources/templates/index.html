@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首页 - 个人博客</title>
+<link rel="stylesheet" th:href="@{/css/auth.css}">
+<link rel="stylesheet" th:href="@{/css/blog.css}">
+</head><body><header class="top"><a class="brand" th:href="@{/}">个人博客</a>
+<nav><a th:href="@{/}">首页</a>
+<a th:if="${session.loginUser == null}" th:href="@{/login}">登录</a>
+<th:block th:if="${session.loginUser != null}">
+<span th:text="${session.loginUser.nickname}"></span>
+<a th:if="${session.loginUser.role == 'ADMIN'}" th:href="@{/admin}">管理后台</a>
+<a th:if="${session.loginUser.role == 'BLOGGER'}" th:href="@{/blogger}">博主后台</a>
+<a th:href="@{${session.loginUser.role == 'ADMIN' ? '/admin/profile' : '/blogger/profile'}}">个人中心</a>
+<form class="inline" method="post" th:action="@{/logout}">
+<input type="hidden" name="_csrf" th:value="${session.csrfToken}">
+<button class="link" type="submit">退出登录</button></form>
+</th:block></nav></header>
+<main class="wrap blog-wrap">
+<section class="panel intro"><p class="eyebrow">个人博客 / JOURNAL</p><h1>记录学习，分享生活</h1><p class="muted">浏览技术分享、学习笔记与生活随笔。</p></section>
+<div class="blog-grid"><section>
+<form class="panel filter" method="get" th:action="@{/}">
+<label class="field">关键词<input name="keyword" th:value="${keyword}" placeholder="搜索标题或摘要" maxlength="200"></label>
+<label class="field">分类<select name="categoryId"><option value="">全部分类</option><option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${categoryId == c.id}"></option></select></label>
+<label class="field">标签<select name="tagId"><option value="">全部标签</option><option th:each="t : ${tags}" th:value="${t.id}" th:text="${t.name}" th:selected="${tagId == t.id}"></option></select></label>
+<button class="primary" type="submit">查询</button><a class="muted" th:href="@{/}">重置</a></form>
+<p class="muted result-count" th:text="|共 ${total} 篇文章|">共0篇文章</p>
+<div class="panel empty" th:if="${#lists.isEmpty(articles)}">暂无符合条件的已发布文章。</div>
+<article class="panel article-card" th:each="a : ${articles}">
+<a class="tag" th:href="@{/(categoryId=${a.categoryId})}" th:text="${a.categoryName}"></a>
+<h2><a th:href="@{/articles/{id}(id=${a.id})}" th:text="${a.title}"></a></h2>
+<p class="meta"><span th:text="${a.authorName}"></span> · <span th:text="${#temporals.format(a.publishedAt,'yyyy-MM-dd HH:mm')}"></span> · <span th:text="|浏览 ${a.viewCount} 次|"></span></p>
+<p class="summary" th:text="${#strings.isEmpty(a.summary) ? '暂无摘要' : a.summary}"></p>
+<a th:href="@{/articles/{id}(id=${a.id})}">阅读全文 →</a></article>
+<nav class="pagination" th:if="${pages > 1}">
+<a th:if="${page > 1}" th:href="@{/(keyword=${keyword},categoryId=${categoryId},tagId=${tagId},page=${page - 1})}">上一页</a>
+<span th:text="|第 ${page} / ${pages} 页|"></span>
+<a th:if="${page < pages}" th:href="@{/(keyword=${keyword},categoryId=${categoryId},tagId=${tagId},page=${page + 1})}">下一页</a></nav>
+</section><aside>
+<section class="panel side"><h3>文章分类</h3><a class="side-link" th:each="c : ${categories}" th:href="@{/(categoryId=${c.id})}" th:text="${c.name}"></a></section>
+<section class="panel side"><h3>标签云</h3><div class="tags"><a class="tag" th:each="t : ${tags}" th:href="@{/(tagId=${t.id})}" th:text="${t.name}"></a></div></section>
+</aside></div></main>
+</body></html>

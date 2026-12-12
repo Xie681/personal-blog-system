@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章编辑 - 个人博客</title>
+<link rel="stylesheet" th:href="@{/css/auth.css}">
+<link rel="stylesheet" th:href="@{/css/blog.css}">
+<link rel="stylesheet" th:href="@{/css/markdown-v2.css}">
+<script th:src="@{/js/markdown-editor.js}" defer></script>
+</head><body><header class="top"><a class="brand" th:href="@{/}">个人博客</a>
+<nav><a th:href="@{/}">首页</a>
+<a th:if="${session.loginUser == null}" th:href="@{/login}">登录</a>
+<th:block th:if="${session.loginUser != null}">
+<span th:text="${session.loginUser.nickname}"></span>
+<a th:if="${session.loginUser.role == 'ADMIN'}" th:href="@{/admin}">管理后台</a>
+<a th:if="${session.loginUser.role == 'BLOGGER'}" th:href="@{/blogger}">博主后台</a>
+<a th:href="@{${session.loginUser.role == 'ADMIN' ? '/admin/profile' : '/blogger/profile'}}">个人中心</a>
+<form class="inline" method="post" th:action="@{/logout}">
+<input type="hidden" name="_csrf" th:value="${session.csrfToken}">
+<button class="link" type="submit">退出登录</button></form>
+</th:block></nav></header>
+<main class="wrap markdown-editor-wrap"><a class="back top-back" th:href="@{/blogger}">← 返回博主后台</a><section class="panel">
+<p class="eyebrow">博主工作台</p><h1 th:text="${article.id == null ? '新建文章' : '编辑文章'}"></h1><p class="error" th:if="${error != null}" th:text="${error}"></p>
+<form method="post" th:action="@{/blogger/articles/save}">
+<input type="hidden" name="_csrf" th:value="${session.csrfToken}"><input type="hidden" name="id" th:if="${article.id != null}" th:value="${article.id}">
+<label for="title">文章标题</label><input id="title" name="title" th:value="${article.title}" required maxlength="200" placeholder="请输入标题">
+<label for="categoryId">文章分类</label><select id="categoryId" name="categoryId" required><option value="">请选择分类</option><option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${article.categoryId == c.id}"></option></select>
+<label>文章标签（可多选）</label><div class="tags"><label class="choice" th:each="t : ${tags}"><input type="checkbox" name="tagIds" th:value="${t.id}" th:checked="${selectedTags.contains(t.id)}"><span th:text="${t.name}"></span></label></div>
+<label for="summary">摘要</label><textarea id="summary" name="summary" rows="3" maxlength="500" th:text="${article.summary}" placeholder="简要介绍文章内容"></textarea>
+<label for="content">正文（Markdown）</label>
+<div class="md-toolbar" role="group" aria-label="Markdown工具栏">
+<button type="button" data-md="heading">标题</button><button type="button" data-md="bold">粗体</button>
+<button type="button" data-md="italic">斜体</button><button type="button" data-md="list">列表</button>
+<button type="button" data-md="quote">引用</button><button type="button" data-md="code">代码块</button>
+<button type="button" data-md="table">表格</button><button type="button" data-md="link">链接</button>
+</div>
+<div id="markdown-editor" class="md-editor" th:attr="data-preview-url=@{/blogger/articles/preview}">
+  <div class="md-input"><div class="md-pane-title">Markdown源码</div>
+  <textarea id="content" name="content" rows="16" required maxlength="100000" th:text="${article.content}" placeholder="输入Markdown，例如 ## 小标题"></textarea></div>
+  <div class="md-output"><div class="md-pane-title">实时预览</div><div id="markdown-preview" class="md-render md-preview"></div></div>
+</div>
+<div class="md-footer"><span id="markdown-status" role="status" aria-live="polite">等待预览</span><span id="markdown-count"></span></div>
+<p class="muted md-help">支持标题、粗体、斜体、列表、引用、代码块和表格。原始HTML按文本显示，危险链接被过滤，暂不支持图片。预览不会保存或发布文章。</p>
+<label>文章状态</label><div class="tags"><label class="choice"><input type="radio" name="status" value="DRAFT" th:checked="${article.status == 'DRAFT'}" required>保存为草稿</label><label class="choice"><input type="radio" name="status" value="PUBLISHED" th:checked="${article.status == 'PUBLISHED'}" required>发布到首页</label></div>
+<div class="form-actions"><button class="primary" type="submit">保存文章</button><a th:href="@{/blogger}">取消</a></div></form></section></main>
+</body></html>

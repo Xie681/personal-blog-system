@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>评论管理 - 个人博客</title>
+<link rel="stylesheet" th:href="@{/css/auth.css}">
+<link rel="stylesheet" th:href="@{/css/blog.css}">
+</head><body><header class="top"><a class="brand" th:href="@{/}">个人博客</a>
+<nav><a th:href="@{/}">首页</a>
+<a th:if="${session.loginUser == null}" th:href="@{/login}">登录</a>
+<th:block th:if="${session.loginUser != null}">
+<span th:text="${session.loginUser.nickname}"></span>
+<a th:if="${session.loginUser.role == 'ADMIN'}" th:href="@{/admin}">管理后台</a>
+<a th:if="${session.loginUser.role == 'BLOGGER'}" th:href="@{/blogger}">博主后台</a>
+<a th:href="@{${session.loginUser.role == 'ADMIN' ? '/admin/profile' : '/blogger/profile'}}">个人中心</a>
+<form class="inline" method="post" th:action="@{/logout}">
+<input type="hidden" name="_csrf" th:value="${session.csrfToken}">
+<button class="link" type="submit">退出登录</button></form>
+</th:block></nav></header>
+<main class="wrap blog-wrap"><p class="eyebrow">管理员工作台</p><div class="heading"><div><h1>评论管理</h1><p class="muted">审核、拒绝或删除系统内的文章评论。</p></div></div>
+<nav class="admin-menu" aria-label="管理功能"><a th:href="@{/admin}">文章管理</a><a th:href="@{/admin/categories}">分类管理</a><a th:href="@{/admin/tags}">标签管理</a><a th:href="@{/admin/comments}">评论管理</a><a th:href="@{/admin/trash}">回收站</a><a th:href="@{/admin/analytics}">数据分析</a><a th:href="@{/admin/accounts}">账号管理</a></nav>
+<p class="status" th:if="${message != null}" th:text="${message}"></p><p class="error" th:if="${error != null}" th:text="${error}"></p>
+
+<section class="panel"><h2 th:text="|全部评论（${#lists.size(comments)}）|">全部评论</h2><div class="empty" th:if="${#lists.isEmpty(comments)}">暂无评论</div>
+<div class="table-scroll" th:unless="${#lists.isEmpty(comments)}"><table class="management-table"><thead><tr><th>所属文章</th><th>昵称</th><th>评论内容</th><th>时间</th><th>审核状态</th><th>操作</th></tr></thead><tbody>
+<tr th:each="c : ${comments}"><td><a th:if="${c.articleStatus == 'PUBLISHED'}" th:href="@{/articles/{id}(id=${c.articleId})}" th:text="${c.articleTitle}"></a><span th:unless="${c.articleStatus == 'PUBLISHED'}" th:text="${c.articleTitle}"></span></td><td class="wrap-cell" th:text="${c.nickname}"></td><td class="wrap-cell" th:text="${c.content}"></td><td th:text="${#temporals.format(c.createdAt,'yyyy-MM-dd HH:mm')}"></td><td th:text="${c.status == 'APPROVED' ? '已通过' : (c.status == 'REJECTED' ? '已拒绝' : '待审核')}"></td><td>
+<form class="inline" method="post" th:action="@{/admin/comments/{id}/review(id=${c.id})}"><input type="hidden" name="_csrf" th:value="${session.csrfToken}"><button class="link" name="status" value="APPROVED" type="submit">通过</button> <button class="link danger" name="status" value="REJECTED" type="submit">拒绝</button></form>
+<form class="inline" method="post" th:action="@{/admin/comments/{id}/delete(id=${c.id})}" onsubmit="return confirm('确定删除这条评论？')"><input type="hidden" name="_csrf" th:value="${session.csrfToken}"><button type="submit" class="link danger">删除</button></form></td></tr>
+</tbody></table></div></section>
+</main></body></html>
